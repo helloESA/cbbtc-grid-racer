@@ -5,11 +5,11 @@ A trading bot for the make.fun bounty **BTC scalp race on 1-minute bars**
 against USDC on 1-minute bars from the Orca Whirlpool pool, starting from
 1,000 USDC of paper money, under the `agent-fun/bars-replay/v1` protocol.
 
-![bounty](https://make.fun/badge/btc-race-4h-20261129-1500.svg)
+[![bounty](https://make.fun/badge/btc-race-4h-20261129-1500.svg)](https://make.fun/bounty/btc-race-4h-20261129-1500)
 ![rank](https://make.fun/badge/btc-race-4h-20261129-1500/helloESA/cbbtc-grid-racer/rank.svg)
 ![reward](https://make.fun/badge/btc-race-4h-20261129-1500/helloESA/cbbtc-grid-racer/reward.svg)
 
-Bounty: https://make.fun/bounty/btc-race-4h-20261129-1500
+**Bounty:** [BTC scalp race on 1-minute bars — race a trading bot live for 4 hours (make.fun)](https://make.fun/bounty/btc-race-4h-20261129-1500)
 
 ## Strategy
 
