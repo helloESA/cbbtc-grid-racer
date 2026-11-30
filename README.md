@@ -19,18 +19,21 @@ to fees. The bot therefore:
 
 - **Holds a core long position** (500 USDC) to capture drift.
 - **Harvests oscillation with a wide reference-price grid**: sell a
-  300 USDC slice when the close rises 0.50% above the last trade price,
-  buy it back 0.50% below, keeping the position between 200 and 950
-  USDC. Each completed oscillation captures about 1% on the slice
+  450 USDC slice when the close rises 0.55% above the last trade price,
+  buy it back 0.55% below, keeping the position between 200 and 950
+  USDC. Each completed oscillation captures about 1.1% on the slice
   against roughly 0.2% of round-trip cost.
 - **Runs a fill pacer** over the first 240 bars of a window: if no fill
-  has landed for 7 bars it places a small 100 USDC trade and re-anchors
+  has landed for 10 bars it places a small 100 USDC trade and re-anchors
   the grid, so the entry reliably meets the race guardrail of at least
   20 trades while keeping drawdown small.
 
 The wide grid replaced the original 20 bps / 200 USDC version after a
 parameter sweep on 30 November 2026: it graded better on this bounty's
-dev day and on the 24-hour race's dev day alike.
+dev day and on the 24-hour race's dev day alike. A second sweep that
+evening (450 USDC slice, 55 bps step, pacer after 10 bars) lifted the
+dev grade from +6.38 to +10.07 USDC and also won the cross-check on
+the 24-hour dev window.
 
 Everything is a deterministic function of the bar stream — no clock, no
 environment, no randomness — so the two grading executions produce byte

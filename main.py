@@ -33,14 +33,14 @@ SYMBOL = "CBBTC"
 
 USDC = 1_000_000  # quote units per USDC (quote_scale 6)
 CORE_Q = 500 * USDC        # opening long position
-SLICE_Q = 300 * USDC       # grid trade size
+SLICE_Q = 450 * USDC       # grid trade size
 PACE_Q = 100 * USDC        # pacer trade size (the minimum buy)
 LO_Q = 200 * USDC          # never grid-sell below this position value
 HI_Q = 950 * USDC          # never grid-buy above this position value
 MIN_Q = 100 * USDC         # the replay's minimum buy / sell value
-STEP_BPS = 50              # grid step
+STEP_BPS = 55              # grid step
 HOT_BARS = 240             # the pacer guards the first 240 bars (a race)
-PACE_AFTER = 7            # bars without a fill before the pacer acts
+PACE_AFTER = 10            # bars without a fill before the pacer acts
 MAX_SLIPPAGE_BPS = 300
 
 _state = {
