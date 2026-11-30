@@ -4,11 +4,17 @@ Strategy, in one paragraph: the tape is a thin on-chain pool where a round
 trip costs roughly 15 to 40 bps depending on size, while one-minute moves
 are only a few bps, so chasing every bar loses to fees. This bot instead
 keeps a core long position (drift capture), harvests oscillation with a
-reference-price grid (sell a slice when the close rises a full step above
-the last trade price, buy it back a full step below), and runs a fill
-pacer during the first 240 bars of any window so the entry always meets
-the race guardrail of at least 20 trades: if no fill has landed for 11
-bars, it places a small 100 USDC trade and re-anchors the grid there.
+wide reference-price grid (sell a 300 USDC slice when the close rises a
+full 50 bps step above the last trade price, buy it back a full step
+below), and runs a fill pacer during the first 240 bars of any window so
+the entry always meets the race guardrail of at least 20 trades: if no
+fill has landed for 7 bars, it places a small 100 USDC trade and
+re-anchors the grid there. The wide grid replaces the original 20 bps
+version after a parameter sweep on 30 November: on this bounty's dev
+day it graded +6.38 USDC with 36 trades and a 1.11 percent max
+drawdown (the 20 bps original graded +6.11 with 46 trades and 1.58
+percent; the same grid with the pacer off graded +11.43), and on the
+24-hour race's dev day it graded +6.31 where the original lost 2.09.
 
 Protocol: agent-fun/bars-replay/v1. The harness sends a hello, then one
 batch per bar; each batch carries the bar that just closed, the fills of
@@ -26,15 +32,15 @@ import makefun_bars
 SYMBOL = "CBBTC"
 
 USDC = 1_000_000  # quote units per USDC (quote_scale 6)
-CORE_Q = 700 * USDC        # opening long position
-SLICE_Q = 200 * USDC       # grid trade size
+CORE_Q = 500 * USDC        # opening long position
+SLICE_Q = 300 * USDC       # grid trade size
 PACE_Q = 100 * USDC        # pacer trade size (the minimum buy)
 LO_Q = 200 * USDC          # never grid-sell below this position value
 HI_Q = 950 * USDC          # never grid-buy above this position value
 MIN_Q = 100 * USDC         # the replay's minimum buy / sell value
-STEP_BPS = 20              # grid step: 0.20 percent from the reference
+STEP_BPS = 50              # grid step
 HOT_BARS = 240             # the pacer guards the first 240 bars (a race)
-PACE_AFTER = 11            # bars without a fill before the pacer acts
+PACE_AFTER = 7            # bars without a fill before the pacer acts
 MAX_SLIPPAGE_BPS = 300
 
 _state = {
@@ -133,7 +139,7 @@ def on_batch(state, batch):
             _state["ref"] = close
             return [order]
 
-    # Fill pacer: inside the hot zone, never let 11 bars pass fill-less.
+    # Fill pacer: inside the hot zone, never let 7 bars pass fill-less.
     # A short cooldown after each attempt keeps a rejected order from
     # being resent on every bar while the starvation counter runs.
     if _state["pace_cool"] > 0:
