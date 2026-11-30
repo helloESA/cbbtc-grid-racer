@@ -17,14 +17,20 @@ The pool is thin and a round trip costs roughly 15–40 bps depending on
 size, while one-minute moves are only a few bps — chasing every bar loses
 to fees. The bot therefore:
 
-- **Holds a core long position** (700 USDC) to capture drift.
-- **Harvests oscillation with a reference-price grid**: sell a 200 USDC
-  slice when the close rises 0.20% above the last trade price, buy it
-  back 0.20% below, keeping the position between 200 and 950 USDC.
+- **Holds a core long position** (500 USDC) to capture drift.
+- **Harvests oscillation with a wide reference-price grid**: sell a
+  300 USDC slice when the close rises 0.50% above the last trade price,
+  buy it back 0.50% below, keeping the position between 200 and 950
+  USDC. Each completed oscillation captures about 1% on the slice
+  against roughly 0.2% of round-trip cost.
 - **Runs a fill pacer** over the first 240 bars of a window: if no fill
-  has landed for 11 bars it places a small 100 USDC trade and re-anchors
+  has landed for 7 bars it places a small 100 USDC trade and re-anchors
   the grid, so the entry reliably meets the race guardrail of at least
   20 trades while keeping drawdown small.
+
+The wide grid replaced the original 20 bps / 200 USDC version after a
+parameter sweep on 30 November 2026: it graded better on this bounty's
+dev day and on the 24-hour race's dev day alike.
 
 Everything is a deterministic function of the bar stream — no clock, no
 environment, no randomness — so the two grading executions produce byte
@@ -43,5 +49,6 @@ With the bounty kit downloaded:
 node cli/makefun.mjs grade-local --kit . --bot <this repo> --driver docker
 ```
 
-Dev-window result of the submitted version: net PnL +6.11 USDC, 46 trades,
-max drawdown 1.58%, guardrails met.
+Dev-window result of the current version: net PnL +6.38 USDC, 36 trades,
+max drawdown 1.11%, guardrails met. (The first submitted version, a
+20 bps grid, graded +6.11 USDC with 46 trades and 1.58% drawdown.)
